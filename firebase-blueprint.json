@@ -1,0 +1,159 @@
+{
+  "entities": {
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Owner-only user profile containing private PII and privacy controls.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Display name shown in chats." },
+        "email": { "type": "string", "description": "Private email address (owner-only)." },
+        "about": { "type": "string", "description": "User status bio text." },
+        "photoUrl": { "type": "string", "description": "Optional avatar URL." },
+        "publicKeyBase64": { "type": "string", "description": "ECDH P-256 public key encoded in Base64." },
+        "safetyFingerprint": { "type": "string", "description": "Formatted SHA-256 public key fingerprint." },
+        "online": { "type": "boolean", "description": "Whether the user is currently active." },
+        "lastSeenPrivacy": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "readReceiptsEnabled": { "type": "boolean", "description": "Whether read receipts are shared." },
+        "lastSeen": { "type": "string", "format": "date-time", "description": "Server timestamp of last activity." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last updated." }
+      },
+      "required": ["userId", "displayName", "about", "publicKeyBase64", "safetyFingerprint", "online", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII directory profile used for contact discovery, presence privacy, and ECDH key exchange.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Display name." },
+        "handle": { "type": "string", "description": "Searchable public handle without PII domain." },
+        "about": { "type": "string", "description": "Short bio." },
+        "photoUrl": { "type": "string", "description": "Optional avatar URL." },
+        "publicKeyBase64": { "type": "string", "description": "ECDH P-256 public key (Base64 X.509)." },
+        "safetyFingerprint": { "type": "string", "description": "Short public key fingerprint." },
+        "discoverable": { "type": "boolean", "description": "Whether other signed-in users can discover this profile." },
+        "online": { "type": "boolean", "description": "Online presence flag." },
+        "lastSeenPrivacy": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "readReceiptsEnabled": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time", "description": "Server timestamp of last presence ping." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "displayName", "handle", "about", "publicKeyBase64", "safetyFingerprint", "discoverable", "online", "createdAt", "updatedAt"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Direct or group conversation metadata with encrypted last-message preview and disappearing timer.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["direct", "group"] },
+        "memberUids": { "type": "array", "description": "Bounded list (2..50) of participant UIDs." },
+        "title": { "type": "string", "description": "Optional group title." },
+        "createdBy": { "type": "string", "description": "UID of chat creator." },
+        "lastMessageCiphertext": { "type": "string", "description": "AES-256-GCM encrypted last message preview." },
+        "lastMessageIv": { "type": "string", "description": "Base64 IV for last message preview." },
+        "lastMessageSenderId": { "type": "string", "description": "Sender UID of last message." },
+        "lastMessageType": { "type": "string", "enum": ["text", "image", "voice", "poll", "system"] },
+        "lastMessageAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last message." },
+        "groupKeyWraps": { "type": "object", "description": "Optional map of UID to ECDH-wrapped group AES key." },
+        "disappearingDuration": { "type": "string", "enum": ["off", "24h", "7d", "90d"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["type", "memberUids", "createdBy", "createdAt", "updatedAt"]
+    },
+    "EncryptedMessage": {
+      "title": "EncryptedMessage",
+      "description": "End-to-end encrypted message, view-once secret, or interactive poll stored under a chat subcollection.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "description": "Parent chat document ID." },
+        "senderId": { "type": "string", "description": "Author UID." },
+        "memberUids": { "type": "array", "description": "Denormalized bounded list of participant UIDs." },
+        "ciphertext": { "type": "string", "description": "Base64 AES-256-GCM ciphertext." },
+        "iv": { "type": "string", "description": "Base64 12-byte GCM IV." },
+        "keyVersion": { "type": "integer", "description": "Session key version number." },
+        "messageType": { "type": "string", "enum": ["text", "image", "voice", "poll", "system"] },
+        "replyToMessageId": { "type": "string" },
+        "replyToPreviewCiphertext": { "type": "string" },
+        "replyToPreviewIv": { "type": "string" },
+        "reaction": { "type": "string" },
+        "mediaMeta": { "type": "string" },
+        "viewOnce": { "type": "boolean" },
+        "edited": { "type": "boolean" },
+        "pollQuestion": { "type": "string" },
+        "pollOptions": { "type": "array" },
+        "pollVotes": { "type": "object" },
+        "status": { "type": "string", "enum": ["sent", "delivered", "read"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "senderId", "memberUids", "ciphertext", "iv", "keyVersion", "messageType", "status", "createdAt", "updatedAt"]
+    },
+    "StatusUpdate": {
+      "title": "StatusUpdate",
+      "description": "24-hour status story update with WhatsApp-style privacy modes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "caption": { "type": "string" },
+        "backgroundHex": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "privacyMode": { "type": "string", "enum": ["everyone", "contacts", "except", "only"] },
+        "allowedUids": { "type": "array" },
+        "excludedUids": { "type": "array" },
+        "viewerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "caption", "backgroundHex", "visibility", "viewerUids", "createdAt", "updatedAt"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "WebRTC voice/video call signaling document and call log entry.",
+      "type": "object",
+      "properties": {
+        "callerId": { "type": "string" },
+        "calleeId": { "type": "string" },
+        "callerName": { "type": "string" },
+        "calleeName": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "callType": { "type": "string", "enum": ["audio", "video"] },
+        "status": { "type": "string", "enum": ["ringing", "accepted", "declined", "missed", "ended"] },
+        "offerSdp": { "type": "string" },
+        "answerSdp": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callerId", "calleeId", "callerName", "calleeName", "memberUids", "callType", "status", "durationSeconds", "createdAt", "updatedAt"]
+    },
+    "IceCandidate": {
+      "title": "IceCandidate",
+      "description": "WebRTC trickle ICE candidate for peer connection negotiation.",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "sdpMid": { "type": "string" },
+        "sdpMLineIndex": { "type": "integer" },
+        "candidate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callId", "senderId", "memberUids", "sdpMid", "sdpMLineIndex", "candidate", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserPrivateProfile" } },
+    "/public_profiles/{userId}": { "schema": { "$ref": "#/entities/PublicProfile" } },
+    "/chats/{chatId}": { "schema": { "$ref": "#/entities/Chat" } },
+    "/chats/{chatId}/messages/{messageId}": { "schema": { "$ref": "#/entities/EncryptedMessage" } },
+    "/statuses/{statusId}": { "schema": { "$ref": "#/entities/StatusUpdate" } },
+    "/calls/{callId}": { "schema": { "$ref": "#/entities/CallSession" } },
+    "/calls/{callId}/candidates/{candidateId}": { "schema": { "$ref": "#/entities/IceCandidate" } }
+  }
+}

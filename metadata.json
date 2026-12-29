@@ -1,0 +1,6 @@
+{
+  "name": "GlobalChat",
+  "description": "Global end-to-end encrypted messaging, 24h status updates, multi-language RTL support, and WebRTC voice/video calls for everyone worldwide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
